@@ -53,9 +53,9 @@ O agente investiga antes de recomendar e explica o raciocínio por trás de cada
 
 1. Clone o repositório:
    ```
-   git clone https://github.com/digitalinnovationone/dio-agent.git
+   git clone https://github.com/victorxkd/dio-agent-cybersecurity.git
    ```
-2. Abra a pasta `dio-agent` no harness.
+2. Abra a pasta `dio-agent-cybersecurity` no harness.
 3. Inicie uma conversa. O harness lê `AGENTS.md` automaticamente.
 
 Para atualizar o agente:
@@ -151,9 +151,10 @@ Somente após obter essas informações o agente iniciou a análise. Esse compor
 ## Estrutura do repositório
 
 ```
-dio-agent/
+dio-agent-cybersecurity/
 ├── README.md                           Este arquivo
 ├── AGENTS.md                           Definição do agente (lida pelo harness)
+├── app.py                              Aplicação de laboratório para teste de SQL Injection
 ├── agent/
 │   ├── persona.md                      Personalidade do agente (atualizada)
 │   └── knowledge/
