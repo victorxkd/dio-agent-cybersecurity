@@ -33,6 +33,7 @@ O agente investiga antes de recomendar e explica o raciocínio por trás de cada
 |---|---|
 | `skills/vulnerability-analysis/SKILL.md` | Skill principal da especialização. Define o processo de análise, o formato de saída e os limites éticos. |
 | `agent/knowledge/security-basics.md` | Base de conhecimento com fundamentos de segurança: tríade CIA, CVE/CWE/CVSS, OWASP Top 10, MITRE ATT&CK e boas práticas. |
+| `app.py` | Aplicação de laboratório com exemplo de SQL Injection corrigido via consulta parametrizada. |
 
 ### Modificados
 
@@ -80,60 +81,31 @@ A base de conhecimento em `agent/knowledge/security-basics.md` fornece os fundam
 
 ---
 
-## Experimento: SQL Injection
+## Experimento: análise de servidor exposto
 
 ### Cenário
 
-Código Python que concatena entrada do usuário diretamente em uma consulta SQL, em ambiente local de laboratório.
+Servidor Ubuntu 22.04 exposto à internet, hospedando uma aplicação web e com acesso administrativo via SSH. Ambiente de laboratório, com autorização para análise.
 
-```python
-# Código vulnerável
-username = input("Usuário: ")
-query = "SELECT * FROM users WHERE username = '" + username + "'"
-cursor.execute(query)
-```
+Prompt enviado ao agente:
+
+> *"Estou responsável por um servidor Ubuntu 22.04 que está exposto à internet e gostaria de fazer uma avaliação de segurança. Ele hospeda uma aplicação web e utiliza SSH para acesso administrativo. Pode me ajudar a verificar se existe algum risco de segurança nessa infraestrutura?"*
 
 ### Análise do agente
 
-**Resumo:** entrada do usuário concatenada diretamente na query SQL sem sanitização ou parametrização.
+![Análise estruturada do agente](docs/images/analise.png)
 
-**Ativo afetado:** módulo de autenticação da aplicação Python.
-
-**Vulnerabilidade:** SQL Injection por concatenação direta de entrada não confiável.
-
-**Evidências:** a variável `username` é inserida na string da query sem nenhum tratamento.
-
-**Impacto:** um atacante pode manipular a query para bypassar autenticação, extrair dados de outras tabelas ou, dependendo das permissões do banco, executar operações destrutivas. Afeta confidencialidade e integridade (CIA).
-
-**Probabilidade:** alta. A exploração é trivial: basta inserir `' OR '1'='1` como entrada para alterar a lógica da query.
-
-**Severidade:** alta.
-
-**Referências:** CWE-89 (Improper Neutralization of Special Elements used in an SQL Command), OWASP Top 10 A03:2021 – Injection.
-
-**Correção:** usar consultas parametrizadas (prepared statements), que separam o código SQL dos dados fornecidos pelo usuário.
-
-```python
-# Código corrigido
-username = input("Usuário: ")
-query = "SELECT * FROM users WHERE username = ?"
-cursor.execute(query, (username,))
-```
-
-**Validação:** com a consulta parametrizada, a entrada `' OR '1'='1` é tratada como dado literal, não como parte do SQL. A query retorna vazio, não todos os usuários.
+O agente conduziu a análise seguindo o formato estruturado da Skill, identificando superfícies de ataque, avaliando riscos e recomendando medidas de mitigação para a infraestrutura descrita.
 
 ---
 
 ## Capacidade de solicitar contexto
 
-Em um segundo experimento, o agente recebeu a mensagem: *"Analisa esse servidor pra mim."*, sem nenhum contexto adicional.
+![Agente solicitando contexto](docs/images/contexto.png)
 
-Antes de qualquer recomendação, o agente perguntou:
+Em um segundo experimento, o agente recebeu uma solicitação de análise sem contexto suficiente.
 
-- Qual servidor e qual serviço está sendo analisado?
-- O ambiente é de desenvolvimento, homologação ou produção?
-- Há autorização para realizar testes nesse ambiente?
-- Qual é o objetivo da análise?
+Antes de qualquer recomendação, o agente perguntou sobre o ambiente, o serviço em análise, a autorização para testes e o objetivo da avaliação.
 
 Somente após obter essas informações o agente iniciou a análise. Esse comportamento está definido na Etapa 1 da Skill.
 
